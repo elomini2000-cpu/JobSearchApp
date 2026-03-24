@@ -1,0 +1,5 @@
+groq
+requests
+pandas
+scikit-learn
+python-dotenv
