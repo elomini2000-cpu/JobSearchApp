@@ -9,14 +9,14 @@ Two things live here:
 
 import json
 import pandas as pd
-
-# import your existing tool functions
+# import the existing tool functions
 from tools.search import fetch_jobs
 from tools.filter import filter_jobs, remove_links
 from tools.match import match_jobs
+# add the resume tailor tool
+from tools.resume_tailor import extract_skills, tailor_resume
 
-
-# --- tool definitions for the LLM (Groq function calling format) ---
+# <--- tool definitions for the LLM (Groq function calling format) --->
 
 TOOL_DEFINITIONS = [
     {
@@ -55,21 +55,63 @@ TOOL_DEFINITIONS = [
                     "skills": {
                         "type": "array",
                         "items": {"type": "string"},
-                        "description": "List of user skills, e.g. ['python', 'sql', 'data analysis', 'excel']",
+                        "description": "The full text content of the user's resume",
                     },
                 },
                 "required": ["skills"],
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "extract_skills",
+            "description": "Extract a list of skills from the user's resume text. This can be used to get skills for matching if the user doesn't provide them directly.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "resume_text": {
+                        "type": "string",
+                        "description": "The full text of the user's resume",
+                    },
+                },
+                "required": ["resume_text"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "tailor_resume",
+            "description": "Rewrite the user's resume to better match a specific job posting. Call this after match_and_rank to tailor the resume to each top matched job.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "resume_text": {
+                        "type": "string",
+                        "description": "The full text of the user's resume",
+                    },
+                    "job_title": {
+                        "type": "string",
+                        "description": "The title of the job to being applies to"
+                },
+                "job_description": {
+                    "type": "string",
+                    "description": "The full description of the job"
+                },
+                },
+                "required": ["resume_text", "job_title", "job_description"],
+            },
+        },
+    }
 ]
 
 
-# --- shared state ---
-# stores the most recent job search results so match_and_rank can access them
-# this avoids passing huge dataframes through the LLM
-_last_search_results = None
 
+# stores the most recent job search results so match_and_rank can access them
+_last_search_results = None
+# allows agent to remember the resume during entire conversation
+_last_resume_text = None
 
 def execute_tool(tool_name, arguments):
     """
@@ -88,6 +130,10 @@ def execute_tool(tool_name, arguments):
         return _execute_search(arguments)
     elif tool_name == "match_and_rank":
         return _execute_match(arguments)
+    elif tool_name == "extract_skills":
+        return _execute_extract_skills(arguments)
+    elif tool_name == "tailor_resume":
+        return _execute_tailor_resume(arguments)
     else:
         return json.dumps({"error": f"Unknown tool: {tool_name}"})
 
@@ -115,7 +161,7 @@ def _execute_search(arguments):
                 "jobs": [],
             })
 
-        # normalize the raw API response into a clean list of dicts
+        # put the raw response into a  list of dicts
         cleaned_jobs = []
         for job in raw_jobs:
             cleaned_jobs.append({
@@ -133,7 +179,7 @@ def _execute_search(arguments):
         df = filter_jobs(cleaned_jobs)
         _last_search_results = df
 
-        # build a summary for the LLM (don't send full descriptions — too many tokens)
+        # build a summary for AI (don't send full descriptions — too many tokens)
         summary = []
         for _, row in df.iterrows():
             job_summary = {
@@ -198,4 +244,52 @@ def _execute_match(arguments):
         })
 
     except Exception as e:
-        return json.dumps({"success": False, "message": f"Matching error: {str(e)}"}) 
+        return json.dumps({"success": False, "message": f"Matching error: {str(e)}"})
+
+# extract skills from resume
+def _execute_extract_skills(arguments):
+    resume_text = arguments.get("resume_text", "")
+    # what to do if field is empty
+    if not resume_text:
+        return json.dumps({
+            "success": False,
+            "message": "No resume text provided."
+            })
+
+    try:
+        skills = extract_skills(resume_text)
+        return json.dumps({
+            "success": True, 
+            "skills": skills
+            })
+    except Exception as e:
+        return json.dumps({
+            "success": False, 
+            "message": f"Skill extraction error: {str(e)}"
+            })
+
+# tailor resume using groq
+def _execute_tailor_resume(arguments):
+
+    resume_text = arguments.get("resume_text", "")
+    job_title = arguments.get("job_title", "")
+    job_description = arguments.get("job_description", "")
+    # what to do if field is empty
+    if not resume_text or not job_description:
+        return json.dumps({
+            "success": False, 
+            "message": "resume_text and job_description are required."
+            })
+
+    try:
+        tailored = tailor_resume(resume_text, job_title, job_description)
+        return json.dumps({
+            "success": True, 
+            "tailored_resume": tailored
+            })
+    except Exception as e:
+        return json.dumps({
+            "success": False, 
+            "message": f"Resume tailoring error: {str(e)}"
+            })
+

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EntryPoint</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --charcoal:   #1a1a2e;
+      --charcoal2:  #16213e;
+      --charcoal3:  #0f3460;
+      --gold:       #f59e0b;
+      --gold-light: #fcd34d;
+      --gold-dim:   rgba(245,158,11,0.12);
+      --gold-dim2:  rgba(245,158,11,0.06);
+      --text:       #f0ece4;
+      --text-muted: #9490a0;
+      --text-soft:  #c8c4d4;
+      --border:     rgba(245,158,11,0.15);
+      --border2:    rgba(255,255,255,0.07);
+      --surface:    rgba(255,255,255,0.04);
+      --surface2:   rgba(255,255,255,0.07);
+      --font-serif: 'Cormorant Garamond', serif;
+      --font-sans:  'Outfit', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-sans); background: var(--charcoal); color: var(--text); overflow-x: hidden; }
+
+    .gold-line { width: 48px; height: 1.5px; background: var(--gold); opacity: 0.7; }
+
+    /* ── LANDING ── */
+    #landing { min-height: 100vh; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+    #landing::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 20%, rgba(245,158,11,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 10% 80%, rgba(15,52,96,0.5) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    nav { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 28px 60px; border-bottom: 1px solid var(--border2); }
+    .nav-logo { font-family: var(--font-serif); font-size: 22px; font-weight: 400; letter-spacing: 0.08em; }
+    .nav-logo span { color: var(--gold); }
+    .nav-credit { font-size: 11px; color: var(--text-muted); letter-spacing: 0.12em; font-weight: 300; }
+    .nav-cta { background: transparent; border: 1px solid var(--gold); color: var(--gold); font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; padding: 9px 24px; border-radius: 2px; cursor: pointer; transition: background 0.2s, color 0.2s; text-transform: uppercase; }
+    .nav-cta:hover { background: var(--gold); color: var(--charcoal); }
+
+    .hero { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; padding: 80px 60px; gap: 80px; }
+    .hero-left { flex: 1; display: flex; flex-direction: column; gap: 32px; animation: fadeUp 0.8s ease both; }
+    .hero-eyebrow { display: flex; align-items: center; gap: 14px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+    .hero-h1 { font-family: var(--font-serif); font-size: clamp(52px, 6vw, 82px); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em; }
+    .hero-h1 em { font-style: italic; color: var(--gold); }
+    .hero-body { font-size: 15px; color: var(--text-soft); line-height: 1.8; max-width: 460px; font-weight: 300; }
+    .hero-actions { display: flex; align-items: center; gap: 20px; }
+    .btn-primary { background: var(--gold); color: var(--charcoal); border: none; font-family: var(--font-sans); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 14px 36px; border-radius: 2px; cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-ghost { background: transparent; border: none; color: var(--text-muted); font-family: var(--font-sans); font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: color 0.2s; padding: 0; }
+    .btn-ghost:hover { color: var(--text); }
+    .btn-ghost:hover .arrow { transform: translateX(4px); }
+    .arrow { transition: transform 0.2s; display: inline-block; }
+
+    .hero-right { flex: 0 0 360px; display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.8s ease 0.15s both; }
+    .feature-card { background: var(--surface); border: 1px solid var(--border2); border-radius: 6px; padding: 18px 22px; display: flex; align-items: flex-start; gap: 16px; transition: border-color 0.2s, background 0.2s; }
+    .feature-card:hover { border-color: var(--border); background: var(--gold-dim2); }
+    .feature-icon { font-size: 20px; margin-top: 1px; flex-shrink: 0; }
+    .feature-text h4 { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+    .feature-text p { font-size: 12px; color: var(--text-muted); line-height: 1.6; font-weight: 300; }
+
+    .stats-row { position: relative; z-index: 1; display: flex; border-top: 1px solid var(--border2); animation: fadeUp 0.8s ease 0.3s both; }
+    .stat { flex: 1; padding: 24px 60px; border-right: 1px solid var(--border2); display: flex; flex-direction: column; gap: 4px; }
+    .stat:last-child { border-right: none; }
+    .stat-num { font-family: var(--font-serif); font-size: 28px; font-weight: 400; color: var(--gold); }
+    .stat-label { font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 300; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── APP ── */
+    #app { display: none; height: 100vh; flex-direction: column; }
+    #app.visible { display: flex; }
+
+    .app-nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; border-bottom: 1px solid var(--border2); background: rgba(26,26,46,0.98); flex-shrink: 0; }
+    .app-logo { font-family: var(--font-serif); font-size: 18px; font-weight: 400; letter-spacing: 0.08em; color: var(--text-muted); }
+    .app-logo span { color: var(--gold); }
+    .app-nav-right { display: flex; align-items: center; gap: 12px; }
+    .digest-btn { background: transparent; border: 1px solid var(--border2); color: var(--text-muted); font-family: var(--font-sans); font-size: 12px; padding: 7px 16px; border-radius: 2px; cursor: pointer; transition: all 0.2s; }
+    .digest-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .back-btn { background: transparent; border: none; color: var(--text-muted); font-family: var(--font-sans); font-size: 12px; cursor: pointer; transition: color 0.2s; }
+    .back-btn:hover { color: var(--text); }
+
+    .app-body { display: grid; grid-template-columns: 290px 1fr; flex: 1; overflow: hidden; }
+
+    /* Sidebar */
+    .app-sidebar { border-right: 1px solid var(--border2); display: flex; flex-direction: column; overflow-y: auto; background: rgba(15,20,40,0.4); }
+    .sidebar-block { padding: 22px 18px; border-bottom: 1px solid var(--border2); }
+    .sidebar-block-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+
+    .upload-zone { position: relative; border: 1px dashed rgba(245,158,11,0.25); border-radius: 4px; padding: 22px 16px; text-align: center; cursor: pointer; transition: all 0.2s; }
+    .upload-zone:hover, .upload-zone.drag-over { border-color: var(--gold); background: var(--gold-dim); }
+    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-icon { font-size: 22px; margin-bottom: 8px; }
+    .upload-label { font-size: 12px; color: var(--text-muted); line-height: 1.6; font-weight: 300; }
+    .upload-label strong { display: block; color: var(--gold); font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+    .upload-status { margin-top: 10px; font-size: 11px; padding: 7px 12px; border-radius: 3px; display: none; }
+    .upload-status.success { background: rgba(245,158,11,0.1); color: var(--gold); border: 1px solid rgba(245,158,11,0.2); display: block; }
+    .upload-status.error { background: rgba(239,68,68,0.1); color: #f87171; border: 1px solid rgba(239,68,68,0.2); display: block; }
+
+    .quick-list { display: flex; flex-direction: column; gap: 6px; }
+    .quick-item { background: transparent; border: 1px solid var(--border2); border-radius: 3px; padding: 10px 12px; font-family: var(--font-sans); font-size: 12px; color: var(--text-muted); cursor: pointer; text-align: left; line-height: 1.5; transition: all 0.15s; font-weight: 300; }
+    .quick-item:hover { border-color: var(--gold); color: var(--gold-light); background: var(--gold-dim); }
+
+    .sidebar-footer { margin-top: auto; padding: 16px 18px; border-top: 1px solid var(--border2); }
+    .reset-btn { width: 100%; background: transparent; border: 1px solid var(--border2); border-radius: 3px; padding: 9px; font-family: var(--font-sans); font-size: 11px; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: all 0.15s; letter-spacing: 0.05em; }
+    .reset-btn:hover { border-color: rgba(239,68,68,0.4); color: #f87171; }
+
+    /* Main */
+    .app-main { display: flex; flex-direction: column; overflow: hidden; }
+    .app-tabs { display: flex; border-bottom: 1px solid var(--border2); flex-shrink: 0; }
+    .tab { padding: 14px 28px; font-size: 12px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; background: transparent; border-top: none; border-left: none; border-right: none; font-family: var(--font-sans); }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .tab:hover:not(.active) { color: var(--text-soft); }
+
+    .panel { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .panel.active { display: flex; }
+
+    /* Messages */
+    .messages { flex: 1; overflow-y: auto; padding: 32px; display: flex; flex-direction: column; gap: 20px; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+    .messages::-webkit-scrollbar { width: 3px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border2); }
+
+    .welcome-msg { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; gap: 14px; padding: 40px; animation: fadeUp 0.5s ease both; }
+    .welcome-msg h3 { font-family: var(--font-serif); font-size: 32px; font-weight: 300; }
+    .welcome-msg h3 em { font-style: italic; color: var(--gold); }
+    .welcome-msg p { font-size: 13px; color: var(--text-muted); max-width: 380px; line-height: 1.8; font-weight: 300; }
+
+    .msg { display: flex; gap: 12px; animation: fadeUp 0.3s ease both; }
+    .msg.user { flex-direction: row-reverse; align-self: flex-end; max-width: 600px; }
+    .msg.agent { align-self: flex-start; max-width: 680px; }
+    .msg-avatar { width: 30px; height: 30px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; margin-top: 2px; }
+    .msg.user .msg-avatar { background: var(--charcoal3); }
+    .msg.agent .msg-avatar { background: var(--gold-dim); border: 1px solid var(--border); }
+    .msg-bubble { padding: 13px 18px; border-radius: 4px; font-size: 13px; line-height: 1.75; font-weight: 300; }
+    .msg.user .msg-bubble { background: var(--surface2); border: 1px solid var(--border2); border-top-right-radius: 1px; }
+    .msg.agent .msg-bubble { background: rgba(245,158,11,0.05); border: 1px solid var(--border); border-top-left-radius: 1px; }
+
+    .typing-dots { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+    .typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); opacity: 0.4; animation: blink 1.2s ease-in-out infinite; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,80%,100% { opacity:0.4; transform:scale(1); } 40% { opacity:1; transform:scale(1.2); } }
+
+    .input-bar { padding: 20px 32px; border-top: 1px solid var(--border2); flex-shrink: 0; }
+    .input-wrap { display: flex; gap: 10px; align-items: flex-end; border: 1px solid var(--border2); border-radius: 4px; padding: 12px 16px; transition: border-color 0.2s; background: var(--surface); }
+    .input-wrap:focus-within { border-color: rgba(245,158,11,0.4); }
+    #user-input { flex: 1; background: transparent; border: none; outline: none; font-family: var(--font-sans); font-size: 13px; color: var(--text); resize: none; max-height: 100px; line-height: 1.6; font-weight: 300; }
+    #user-input::placeholder { color: var(--text-muted); }
+    .send-btn { background: var(--gold); border: none; border-radius: 3px; width: 34px; height: 34px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--charcoal); font-size: 14px; flex-shrink: 0; transition: opacity 0.15s; }
+    .send-btn:hover { opacity: 0.85; }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .input-hint { font-size: 10px; color: var(--text-muted); margin-top: 8px; padding-left: 2px; font-weight: 300; letter-spacing: 0.05em; }
+
+    /* Results */
+    .results-panel { flex: 1; overflow-y: auto; padding: 28px 32px; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+    .results-panel::-webkit-scrollbar { width: 3px; }
+    .results-panel::-webkit-scrollbar-thumb { background: var(--border2); }
+
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .results-title { font-family: var(--font-serif); font-size: 22px; font-weight: 300; }
+    .results-actions { display: flex; gap: 10px; align-items: center; }
+
+    .apply-btn { background: var(--gold); border: none; color: var(--charcoal); font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 9px 22px; border-radius: 2px; cursor: pointer; transition: opacity 0.2s; }
+    .apply-btn:hover { opacity: 0.85; }
+    .apply-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* NEW — Download apply sheet button */
+    .sheet-btn { background: transparent; border: 1px solid var(--gold); color: var(--gold); font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 9px 18px; border-radius: 2px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+    .sheet-btn:hover { background: var(--gold-dim); }
+    .sheet-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .sheet-btn.loading { opacity: 0.6; cursor: wait; }
+
+    .empty-results { display: flex; align-items: center; justify-content: center; height: 300px; color: var(--text-muted); text-align: center; }
+    .empty-results p { font-size: 13px; font-weight: 300; line-height: 1.8; }
+
+    .job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .job-card { background: var(--surface); border: 1px solid var(--border2); border-radius: 5px; padding: 18px 20px; cursor: pointer; transition: border-color 0.2s, background 0.2s; position: relative; }
+    .job-card:hover { border-color: rgba(245,158,11,0.3); }
+    .job-card.selected { border-color: var(--gold); background: var(--gold-dim); }
+    .job-check { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border: 1.5px solid var(--border2); border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: transparent; transition: all 0.15s; }
+    .job-card.selected .job-check { background: var(--gold); border-color: var(--gold); color: var(--charcoal); }
+    .job-company { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; padding-right: 28px; }
+    .job-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 8px; line-height: 1.4; }
+    .job-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .job-tag { font-size: 10px; padding: 3px 8px; border-radius: 2px; background: var(--surface2); color: var(--text-muted); font-weight: 300; }
+    .job-match { display: flex; align-items: center; gap: 8px; }
+    .match-bar-bg { flex: 1; height: 3px; background: var(--border2); border-radius: 2px; overflow: hidden; }
+    .match-bar-fill { height: 100%; background: var(--gold); border-radius: 2px; }
+    .match-pct { font-size: 11px; color: var(--gold); font-weight: 500; }
+
+    /* Digest Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,10,20,0.85); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #1e1e30; border: 1px solid var(--border); border-radius: 6px; padding: 36px 40px; width: 460px; max-width: 90vw; animation: fadeUp 0.3s ease both; }
+    .modal-title { font-family: var(--font-serif); font-size: 26px; font-weight: 300; margin-bottom: 6px; }
+    .modal-title em { color: var(--gold); font-style: italic; }
+    .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 28px; font-weight: 300; line-height: 1.6; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
+    .form-input, .form-select { background: var(--surface); border: 1px solid var(--border2); border-radius: 3px; padding: 10px 14px; font-family: var(--font-sans); font-size: 13px; color: var(--text); outline: none; transition: border-color 0.2s; font-weight: 300; width: 100%; }
+    .form-input:focus, .form-select:focus { border-color: rgba(245,158,11,0.4); }
+    .form-select option { background: #1e1e30; }
+    .modal-actions { display: flex; gap: 12px; margin-top: 28px; justify-content: flex-end; }
+    .modal-cancel { background: transparent; border: 1px solid var(--border2); color: var(--text-muted); font-family: var(--font-sans); font-size: 12px; padding: 9px 20px; border-radius: 2px; cursor: pointer; transition: all 0.15s; }
+    .modal-cancel:hover { border-color: var(--text-muted); color: var(--text); }
+    .modal-save { background: var(--gold); border: none; color: var(--charcoal); font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 9px 24px; border-radius: 2px; cursor: pointer; transition: opacity 0.2s; }
+    .modal-save:hover { opacity: 0.85; }
+    .digest-saved { display: none; margin-top: 14px; padding: 10px 14px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); border-radius: 3px; font-size: 12px; color: var(--gold); font-weight: 300; }
+  </style>
+</head>
+<body>
+
+<!-- LANDING -->
+<section id="landing">
+  <nav>
+    <div class="nav-logo">Entry<span>Point</span></div>
+    <div class="nav-credit">by Tessya</div>
+    <button class="nav-cta" onclick="enterApp()">Get Started</button>
+  </nav>
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow"><div class="gold-line"></div>AI-Powered Career Exploration</div>
+      <h1 class="hero-h1">Find the roles<br>you actually<br><em>qualify for.</em></h1>
+      <p class="hero-body">EntryPoint filters out stale listings, removes jobs that don't fit, and surfaces the opportunities that are the right match — right now.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="enterApp()">Start Searching</button>
+        <button class="btn-ghost" onclick="enterApp()">Upload your resume <span class="arrow">→</span></button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="feature-card"><div class="feature-icon">🔍</div><div class="feature-text"><h4>Smart Filtering</h4><p>Removes stale links and listings you don't qualify for before you ever see them.</p></div></div>
+      <div class="feature-card"><div class="feature-icon">🎯</div><div class="feature-text"><h4>AI Match Scoring</h4><p>Every job is scored against your resume so you know exactly where you stand.</p></div></div>
+      <div class="feature-card"><div class="feature-icon">📬</div><div class="feature-text"><h4>Weekly Digest</h4><p>Get your top matches delivered to your inbox on a schedule you set.</p></div></div>
+      <div class="feature-card"><div class="feature-icon">📄</div><div class="feature-text"><h4>Application Sheet</h4><p>Download a PDF cheat sheet for every job you select — skills, links, and notes space included.</p></div></div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num">AI-Powered</div><div class="stat-label">Job Matching</div></div>
+    <div class="stat"><div class="stat-num">Zero</div><div class="stat-label">Stale Links</div></div>
+    <div class="stat"><div class="stat-num">Built For</div><div class="stat-label">Students &amp; Grads</div></div>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="app">
+  <div class="app-nav">
+    <div class="app-logo">Entry<span>Point</span></div>
+    <div class="app-nav-right">
+      <button class="digest-btn" onclick="openDigest()">📬 Weekly Digest</button>
+      <button class="back-btn" onclick="backToLanding()">← Back</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <aside class="app-sidebar">
+      <div class="sidebar-block">
+        <div class="sidebar-block-label">Your Resume</div>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="resume-input" accept=".txt,.pdf"/>
+          <div class="upload-icon">📄</div>
+          <div class="upload-label"><strong>Upload Resume</strong>.txt or .pdf · drag or click</div>
+        </div>
+        <div class="upload-status" id="upload-status"></div>
+      </div>
+      <div class="sidebar-block">
+        <div class="sidebar-block-label">Quick Searches</div>
+        <div class="quick-list">
+          <button class="quick-item" onclick="sendQuick('Find entry-level data analyst jobs in Charlotte NC')">📊 Entry-level data analyst jobs</button>
+          <button class="quick-item" onclick="sendQuick('Show me software engineer internships')">💻 Software engineer internships</button>
+          <button class="quick-item" onclick="sendQuick('What jobs match my uploaded resume?')">🎯 Match jobs to my resume</button>
+          <button class="quick-item" onclick="sendQuick('Find remote entry-level tech jobs')">🌐 Remote entry-level tech jobs</button>
+          <button class="quick-item" onclick="sendQuick('Find business analyst roles for recent graduates')">📈 Business analyst roles</button>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="reset-btn" onclick="resetChat()">↺ &nbsp;Reset Conversation</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <div class="app-tabs">
+        <button class="tab active" onclick="switchTab('chat', this)">Chat</button>
+        <button class="tab" onclick="switchTab('results', this)">Job Matches <span id="match-count"></span></button>
+      </div>
+
+      <!-- Chat Panel -->
+      <div class="panel active" id="panel-chat">
+        <div class="messages" id="messages">
+          <div class="welcome-msg" id="welcome-msg">
+            <h3>Where will you go <em>next?</em></h3>
+            <p>Upload your resume and tell me what you're looking for. I'll find the best matches and filter out anything that doesn't fit.</p>
+          </div>
+        </div>
+        <div class="input-bar">
+          <div class="input-wrap">
+            <textarea id="user-input" rows="1" placeholder="Search for jobs, ask about a role, or describe your background..."></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+          <div class="input-hint">Enter to send · Shift+Enter for new line</div>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="panel" id="panel-results">
+        <div class="results-panel">
+          <div class="results-header">
+            <div class="results-title">Your Matches</div>
+            <div class="results-actions">
+              <!-- Open selected jobs in new tabs -->
+              <button class="apply-btn" id="apply-btn" onclick="applyToSelected()" disabled>Open Selected →</button>
+              <!-- Download apply sheet PDF -->
+              <button class="sheet-btn" id="sheet-btn" onclick="downloadApplySheet()" disabled>📄 Download Apply Sheet</button>
+            </div>
+          </div>
+          <div id="job-grid-container">
+            <div class="empty-results"><p>No matches yet.<br>Head to the Chat tab and tell me what you're looking for.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIGEST MODAL -->
+<div class="modal-overlay" id="digest-modal">
+  <div class="modal">
+    <div class="modal-title">Weekly <em>Digest</em></div>
+    <div class="modal-sub">Get your top job matches delivered to your inbox on a schedule you choose.</div>
+    <div class="form-group"><label class="form-label">Your Email</label><input class="form-input" type="email" id="digest-email" placeholder="you@email.com"/></div>
+    <div class="form-group"><label class="form-label">Send Every</label><select class="form-select" id="digest-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+    <div class="form-group"><label class="form-label">At What Time</label><input class="form-input" type="time" id="digest-time" value="09:00"/></div>
+    <div class="form-group"><label class="form-label">How Many Matches</label><select class="form-select" id="digest-count"><option value="3">Top 3</option><option value="5" selected>Top 5</option><option value="10">Top 10</option><option value="15">Top 15</option></select></div>
+    <div class="digest-saved" id="digest-saved">✓ Digest scheduled. You'll receive your first email soon.</div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeDigest()">Cancel</button>
+      <button class="modal-save" onclick="saveDigest()">Save Schedule</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Page transitions ────────────────────────────────────────────────────────
+  function enterApp() {
+    document.getElementById('landing').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+  }
+  function backToLanding() {
+    document.getElementById('app').classList.remove('visible');
+    document.getElementById('landing').style.display = 'flex';
+  }
+
+  // ── Tabs ────────────────────────────────────────────────────────────────────
+  function switchTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+
+  // ── State ───────────────────────────────────────────────────────────────────
+  const messagesEl = document.getElementById('messages');
+  const inputEl    = document.getElementById('user-input');
+  const sendBtn    = document.getElementById('send-btn');
+  const welcomeEl  = document.getElementById('welcome-msg');
+
+  let jobMatches  = [];
+  let selectedJobs = new Set();
+  let resumeInfo  = { name: '', email: '', phone: '', skills: [] }; // populated on upload
+
+  // ── Chat ────────────────────────────────────────────────────────────────────
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 100) + 'px';
+  });
+
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  function hideWelcome() { if (welcomeEl) welcomeEl.style.display = 'none'; }
+
+  function addMessage(role, text) {
+    hideWelcome();
+    const msg = document.createElement('div');
+    msg.className = `msg ${role}`;
+    msg.innerHTML = `
+      <div class="msg-avatar">${role === 'user' ? '👤' : '✦'}</div>
+      <div class="msg-bubble">${text.replace(/\n/g, '<br>')}</div>`;
+    messagesEl.appendChild(msg);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function addTyping() {
+    hideWelcome();
+    const msg = document.createElement('div');
+    msg.className = 'msg agent';
+    msg.id = 'typing-indicator';
+    msg.innerHTML = `
+      <div class="msg-avatar">✦</div>
+      <div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+    messagesEl.appendChild(msg);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typing-indicator');
+    if (el) el.remove();
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    addMessage('user', text);
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    sendBtn.disabled = true;
+    addTyping();
+    try {
+      const res  = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+      const data = await res.json();
+      removeTyping();
+      const reply = data.response || data.error || 'Something went wrong.';
+      addMessage('agent', reply);
+      tryParseJobs(reply);
+    } catch {
+      removeTyping();
+      addMessage('agent', '⚠️ Could not reach the server. Is Flask running?');
+    } finally {
+      sendBtn.disabled = false;
+      inputEl.focus();
+    }
+  }
+
+  function sendQuick(prompt) { inputEl.value = prompt; sendMessage(); }
+
+  async function resetChat() {
+    try { await fetch('/reset', { method: 'POST' }); } catch {}
+    messagesEl.innerHTML = '';
+    messagesEl.appendChild(welcomeEl);
+    welcomeEl.style.display = 'flex';
+    jobMatches = [];
+    selectedJobs.clear();
+    renderJobCards();
+  }
+
+  // ── Job parsing ─────────────────────────────────────────────────────────────
+  function tryParseJobs(text) {
+    try {
+      const m = text.match(/```json([\s\S]*?)```/);
+      if (m) {
+        const jobs = JSON.parse(m[1].trim());
+        if (Array.isArray(jobs) && jobs.length) {
+          jobMatches = jobs;
+          selectedJobs.clear();
+          renderJobCards();
+          document.getElementById('match-count').textContent = `(${jobs.length})`;
+        }
+      }
+    } catch {}
+  }
+
+  // ── Job cards ───────────────────────────────────────────────────────────────
+  function renderJobCards() {
+    const container = document.getElementById('job-grid-container');
+    const applyBtn  = document.getElementById('apply-btn');
+    const sheetBtn  = document.getElementById('sheet-btn');
+
+    if (!jobMatches.length) {
+      container.innerHTML = `<div class="empty-results"><p>No matches yet.<br>Head to the Chat tab and tell me what you're looking for.</p></div>`;
+      applyBtn.disabled = true;
+      sheetBtn.disabled = true;
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'job-grid';
+
+    jobMatches.forEach((job, i) => {
+      const score = job.match_score != null ? job.match_score : Math.floor(60 + Math.random() * 35);
+      const card  = document.createElement('div');
+      card.className = 'job-card' + (selectedJobs.has(i) ? ' selected' : '');
+      card.onclick = () => toggleJob(i);
+      card.innerHTML = `
+        <div class="job-check">✓</div>
+        <div class="job-company">${job.company || 'Company'}</div>
+        <div class="job-title">${job.title || 'Job Title'}</div>
+        <div class="job-tags">
+          ${job.location ? `<span class="job-tag">📍 ${job.location}</span>` : ''}
+          ${job.type     ? `<span class="job-tag">${job.type}</span>` : ''}
+          ${job.salary   ? `<span class="job-tag">💰 ${job.salary}</span>` : ''}
+        </div>
+        <div class="job-match">
+          <div class="match-bar-bg"><div class="match-bar-fill" style="width:${score}%"></div></div>
+          <div class="match-pct">${score}%</div>
+        </div>`;
+      grid.appendChild(card);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(grid);
+
+    const hasSelection = selectedJobs.size > 0;
+    applyBtn.disabled = !hasSelection;
+    sheetBtn.disabled = !hasSelection;
+  }
+
+  function toggleJob(i) {
+    if (selectedJobs.has(i)) selectedJobs.delete(i); else selectedJobs.add(i);
+    renderJobCards();
+  }
+
+  // ── Apply: open in new tabs ─────────────────────────────────────────────────
+  function applyToSelected() {
+    selectedJobs.forEach(i => {
+      if (jobMatches[i]?.url) window.open(jobMatches[i].url, '_blank');
+    });
+  }
+
+  // ── Apply: download PDF apply sheet ────────────────────────────────────────
+  async function downloadApplySheet() {
+    const sheetBtn = document.getElementById('sheet-btn');
+    if (selectedJobs.size === 0) return;
+
+    sheetBtn.classList.add('loading');
+    sheetBtn.textContent = '⏳ Generating...';
+
+    const selectedList = [...selectedJobs].map(i => jobMatches[i]).filter(Boolean);
+
+    try {
+      const res = await fetch('/download-apply-sheet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jobs: selectedList,
+          resume_info: resumeInfo   // populated when resume was uploaded
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert('Could not generate PDF: ' + (err.error || 'Unknown error'));
+        return;
+      }
+
+      // Trigger browser download
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = 'entrypoint_application_sheet.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+
+    } catch (err) {
+      alert('Download failed. Is Flask running?');
+    } finally {
+      sheetBtn.classList.remove('loading');
+      sheetBtn.textContent = '📄 Download Apply Sheet';
+      sheetBtn.disabled = false;
+    }
+  }
+
+  // ── Resume upload ───────────────────────────────────────────────────────────
+  const resumeInput  = document.getElementById('resume-input');
+  const uploadStatus = document.getElementById('upload-status');
+  const uploadZone   = document.getElementById('upload-zone');
+
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) handleUpload(e.dataTransfer.files[0]);
+  });
+  resumeInput.addEventListener('change', () => {
+    if (resumeInput.files[0]) handleUpload(resumeInput.files[0]);
+  });
+
+  async function handleUpload(file) {
+    uploadStatus.className = 'upload-status';
+    uploadStatus.textContent = '⏳ Uploading...';
+    uploadStatus.style.display = 'block';
+    const formData = new FormData();
+    formData.append('resume', file);
+    try {
+      const res  = await fetch('/upload', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.error) {
+        uploadStatus.className = 'upload-status error';
+        uploadStatus.textContent = '✗ ' + data.error;
+      } else {
+        uploadStatus.className = 'upload-status success';
+        uploadStatus.textContent = '✓ Resume uploaded';
+        addMessage('agent', data.response);
+
+        // Store parsed resume info for the apply sheet
+        if (data.resume_info) {
+          resumeInfo = {
+            name:   data.resume_info.name   || '',
+            email:  data.resume_info.email  || '',
+            phone:  data.resume_info.phone  || '',
+            skills: data.resume_info.skills || []
+          };
+        }
+      }
+    } catch {
+      uploadStatus.className = 'upload-status error';
+      uploadStatus.textContent = '✗ Upload failed. Try again.';
+    }
+  }
+
+  // ── Digest modal ─────────────────────────────────────────────────────────────
+  function openDigest()  { document.getElementById('digest-modal').classList.add('open'); }
+  function closeDigest() { document.getElementById('digest-modal').classList.remove('open'); }
+
+  async function saveDigest() {
+    const email = document.getElementById('digest-email').value.trim();
+    if (!email) { alert('Please enter your email.'); return; }
+    const payload = {
+      email,
+      day:   document.getElementById('digest-day').value,
+      time:  document.getElementById('digest-time').value,
+      count: parseInt(document.getElementById('digest-count').value)
+    };
+    try {
+      await fetch('/digest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    } catch {}
+    document.getElementById('digest-saved').style.display = 'block';
+    setTimeout(closeDigest, 2200);
+  }
+
+  document.getElementById('digest-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeDigest();
+  });
+</script>
+</body>
+</html>

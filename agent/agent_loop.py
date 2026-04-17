@@ -1,37 +1,29 @@
 """
-agent_loop.py
-The central decision loop for the job search agent.
-
-Flow:
-  1. User sends a message
-  2. Agent sends it to the LLM with tool definitions
-  3. If the LLM wants to call a tool → execute it → send results back to the LLM
-  4. LLM interprets the results and responds to the user
-  5. Repeat
-
-The agent keeps a conversation history so context builds over time.
+this is the logic behind the agent's 'decision making'
 """
-
+# translates python to use APIs
 import json
+# imports from qroq to communicate with LLM
 from models.groq import chat, send_tool_result
+# gets prompt
 from agent.prompts import AGENT_SYSTEM_PROMPT
+# shows the tools the agent can use and how to run them
 from agent.tools_registry import TOOL_DEFINITIONS, execute_tool
 
 
 class JobSearchAgent:
     """
-    Manages the full agent loop: conversation history, tool execution, and LLM calls.
-
-    Usage:
+    the blueprint for the agent --> data, functions, and behavior
+    --> ex: create agent, send it a message, print response:
         agent = JobSearchAgent()
         response = agent.handle_message("Find me data analyst internships in Charlotte")
         print(response)
     """
-
+    # initial set up for the agent / runs automaticaly when called
     def __init__(self):
-        # conversation history persists across turns so the LLM has context
+        # allows agent to have 'memory' of previous inputs
         self.history = []
-        # track the user's profile as it's revealed through conversation
+        # will keep track of relevant user info
         self.user_profile = {
             "skills": [],
             "location": "",
@@ -40,13 +32,11 @@ class JobSearchAgent:
 
     def handle_message(self, user_input):
         """
-        Process one user message through the full agent loop.
-
-        Args:
+        function that processes each user message
+    
             user_input: what the user typed
-
-        Returns:
-            The agent's text response as a string
+        
+            then returns the agent's text response as a string
         """
 
         # add user message to history
@@ -61,12 +51,13 @@ class JobSearchAgent:
 
         # handle errors
         if response["raw"] is None:
-            return response["content"]  # error message from groq_client
+            # error message from groq_client
+            return response["content"] 
 
-        # --- tool calling loop ---
+        # ---> tool calling loop <---
         # the LLM might want to call multiple tools in sequence
-        # (e.g., search first, then match), so we loop
-        max_tool_calls = 5  # safety limit to prevent infinite loops
+        # safety limit to prevent infinite loops
+        max_tool_calls = 5  
         tool_calls_made = 0
 
         while response["tool_call"] and tool_calls_made < max_tool_calls:
